@@ -1,5 +1,6 @@
 from fastapi import APIRouter, HTTPException, Response, Request
 
+from src.api.dependencies import UserIdDep
 from src.database import async_session_maker
 from src.repositories.users import UsersRepository
 from src.schemas.users import UserRequestAdd, UserAdd
@@ -38,10 +39,7 @@ async def login_user(
         return {"access_token": access_token}
 
 
-@router.get("/only_auth")
-async def only_auth(request: Request):
-    token = request.cookies.get("access_token") or None
-    data = AuthService().decode_token(token=token)
-    user_id = int(data["user_id"])
+@router.get("/me")
+async def get_me(user_id: UserIdDep):
     async with async_session_maker() as session:
         return await UsersRepository(session).get_one_or_none(id=user_id)

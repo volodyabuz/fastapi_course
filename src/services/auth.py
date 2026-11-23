@@ -1,3 +1,4 @@
+from fastapi import HTTPException
 from datetime import datetime, timezone, timedelta
 import jwt
 from passlib.context import CryptContext
@@ -20,7 +21,10 @@ class AuthService:
     @staticmethod
     def decode_token(token: str) -> dict:
         # Декодирует JWT-токен в словарь с данными
-        return jwt.decode(token, settings.JWT_SECRET_KEY, algorithms=[settings.JWT_ALGORITHM])
+        try:
+            return jwt.decode(token, settings.JWT_SECRET_KEY, algorithms=[settings.JWT_ALGORITHM])
+        except jwt.exceptions.DecodeError:
+            raise HTTPException(status_code=401, detail="Неверный токен")
 
     def verify_password(self, plain_password, hashed_password):
         # Проверяет пароль сырой и хэшированный на соответствие
