@@ -1,5 +1,6 @@
 from sqlalchemy import insert, select, update, delete
 from pydantic import BaseModel
+from watchfiles import awatch
 
 from src.schemas.hotels import Hotel
 
@@ -11,12 +12,14 @@ class BaseRepository:
     def __init__(self, session):
         self.session = session
 
-    async def get_all(self, *args, **kwargs):
-        query = select(self.model)
+    async def get_filtered(self, **filters_by):
+        query = select(self.model).filter_by(**filters_by)
         result = await self.session.execute(query)
         return [self.schema.model_validate(model) for model in result.scalars().all()]
         # model_validate - преобразовать в Pydantic-модель
 
+    async def get_all(self, *args, **kwargs):
+        return await self.get_filtered()
         # return result.scalars().all()  # scalars - вытащить объект из кортежа
 
     async def get_one_or_none(self, **filters_by):

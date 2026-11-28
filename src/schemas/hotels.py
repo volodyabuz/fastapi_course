@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, ConfigDict
 
 
 class HotelAdd(BaseModel):
@@ -12,6 +12,7 @@ class Hotel(HotelAdd):
     model_config = ConfigDict(from_attributes=True)
     # from_attributes - вытащить атрибуты и преобразовать в словарь
 
+
 class HotelPATCH(BaseModel):
-    title: str | None = Field(None)
-    location: str | None = Field(None)
+    title: str | None = None
+    location: str | None = None
